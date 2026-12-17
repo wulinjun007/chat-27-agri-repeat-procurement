@@ -1,0 +1,27 @@
+{
+ "tool": "duckdb 2.0.1",
+ "byCat": [
+  {
+   "cat": "drone",
+   "n": 4,
+   "wan": 627.0,
+   "repeat": 1
+  },
+  {
+   "cat": "info",
+   "n": 4,
+   "wan": 20768.0,
+   "repeat": 0
+  },
+  {
+   "cat": "mach",
+   "n": 5,
+   "wan": 2794.73,
+   "repeat": 2
+  }
+ ],
+ "matchesEngine": true,
+ "ms": 73,
+ "status": "实测通过",
+ "pass": true
+}

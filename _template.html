@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>农业重复采购筛选台 · 资产 55</title>
+<meta name="description" content="从对话整理的 13 条农业采购样本（未独立核验）：按地区、类型、农时筛选，标出二次/三次招标，测算飞防亩次，复算对话里的数字。">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top"><span class="ramp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>农业重复采购筛选台</a>
+    <nav aria-label="页面导航"><a href="#tool">筛选</a><a href="#cal">农时</a><a href="#spray">飞防测算</a><a href="#check">复算</a><a href="#report">报告</a><a href="#verify">验证</a></nav>
+  </div>
+</header>
+<main id="top">
+<section class="wrap hero">
+  <div class="hero-text">
+    <p class="coord">资产 55 · 13 条样本 · 4 类场景</p>
+    <h1>哪些农业采购，<br>明年还会再来一次？</h1>
+    <p class="lede">把一段 Grok 对话里的农机、植保无人机、信息化采购样本整理成统一字段，标出“二次”“三次”“第二批”这类重复信号，再按农时看什么时候该盯公告。</p>
+    <p class="warn-box"><b>先看这条</b>样本、金额和宏观数字都来自对话，来源：用户 Grok 对话，未独立核验，也没有原文链接。我没有去政府采购网抓取。可以用来找方向，引用前请回原公告核对。</p>
+  </div>
+  <figure class="frame">
+    <img src="media/hero-ai.svg" alt="清晨麦田边停放的三架植保无人机，远处有一台拖拉机" width="1200" height="675">
+    <figcaption><span class="ai">AI 生成</span>示意图，不对应任何真实项目</figcaption>
+  </figure>
+</section>
+
+<section id="tool" class="wrap" aria-label="重复采购筛选台">
+  <h2 class="sec"><span class="sq" style="background:#f08a3c"></span>样本筛选</h2>
+  <div class="tool">
+    <aside class="panel">
+      <label class="lab" for="q">关键词（空格分隔，需同时包含）</label>
+      <input id="q" type="search" placeholder="例如：玉米 飞防">
+      <p class="lab">采购类型</p>
+      <div id="cats" class="chips"></div>
+      <p class="lab">地区</p>
+      <div id="provs" class="chips small"></div>
+      <label class="tick"><input id="repeatOnly" type="checkbox"> 只看名称里有重复信号的</label>
+      <label class="lab" for="minAmt">金额下限 <output id="minOut">不限</output></label>
+      <input id="minAmt" type="range" min="0" max="4" step="1" value="0">
+      <div class="btns"><button id="reset" class="b" type="button">清空</button><button id="csv" class="b b-hi" type="button">导出 CSV</button></div>
+    </aside>
+    <div>
+      <div id="sum" class="sum" aria-live="polite"></div>
+      <ul id="list" class="tiles"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="cal" class="wrap">
+  <h2 class="sec"><span class="sq" style="background:#9fd36a"></span>农时日历 <small>月份是我按对话里的“春耕前 / 秋收后 / 生长期”推的，属推断</small></h2>
+  <div class="panel">
+    <div id="calGrid" class="cal" role="grid" aria-label="农时日历"></div>
+    <p id="calNote" class="note" aria-live="polite"></p>
+  </div>
+</section>
+
+<section id="spray" class="wrap">
+  <h2 class="sec"><span class="sq" style="background:#f2d06b"></span>飞防测算 <small>单价区间每亩 15–25 元来自对话，未核验；结果是建议值</small></h2>
+  <div class="two">
+    <form id="sprayA" class="panel" onsubmit="return false">
+      <p class="lab">按面积算金额</p>
+      <label class="row">作业面积（亩）<input id="mu" type="number" min="0" value="30000" inputmode="numeric"></label>
+      <label class="row">每季喷几次<input id="times" type="number" min="1" max="6" value="2" inputmode="numeric"></label>
+      <label class="row">每亩单价 <output id="priceOut">20</output> 元<input id="price" type="range" min="15" max="25" step="1" value="20"></label>
+      <p class="big" id="amtOut"></p>
+      <p class="note" id="amtNote"></p>
+    </form>
+    <form id="sprayB" class="panel" onsubmit="return false">
+      <p class="lab">按金额反推亩次</p>
+      <label class="row">项目金额（万元）<input id="wan" type="number" min="0" value="75" inputmode="decimal"></label>
+      <p class="big" id="muOut"></p>
+      <p class="note">只在“金额全部是飞防服务费”时成立。对话里陕州区 75 万元、安阳县 68 万元都没说明是预算还是成交，也没说是否含药剂，所以这只是量级（推断）。</p>
+      <div id="peers" class="peers"></div>
+    </form>
+  </div>
+</section>
+
+<section id="rank" class="wrap">
+  <h2 class="sec"><span class="sq" style="background:#2b8a3e"></span>机会排序 <small>权重你来定，打分逻辑全部是推断</small></h2>
+  <div class="two">
+    <form id="wForm" class="panel" onsubmit="return false">
+      <label class="row">重复性 <output id="wRepOut">50</output><input id="wRep" type="range" min="0" max="100" value="50"></label>
+      <label class="row">金额量级 <output id="wSizeOut">30</output><input id="wSize" type="range" min="0" max="100" value="30"></label>
+      <label class="row">进入门槛低 <output id="wEaseOut">20</output><input id="wEase" type="range" min="0" max="100" value="20"></label>
+      <p class="note">重复性取对话原话（极高 / 中高 / 中）；金额量级用本站样本的平均金额；门槛是我的判断：飞防服务轻资产最容易进，农机和平台需要资金或资质。</p>
+    </form>
+    <ol id="rankList" class="rank panel"></ol>
+  </div>
+</section>
+
+<section id="check" class="wrap">
+  <h2 class="sec"><span class="sq" style="background:#a63a1e"></span>复算对话里的数字</h2>
+  <div class="panel"><table class="tbl" id="recheck"></table>
+  <p class="note">原始数字（2025 年机械化率 76.82%、植保无人机 30.59 万架、同比 +52.26%、年作业 4.6 亿亩、农机服务收入 4852.7 亿元、作业 79.76 亿亩次）来源：用户 Grok 对话，未独立核验。复算只检查数字之间是否自洽，不能证明数字本身是真的。</p></div>
+</section>
+
+<section class="wrap pair">
+  <figure class="frame">
+    <img src="media/sketch-ai.svg" alt="俯瞰的田块拼图：麦黄、玉米绿、翻耕的褐色土地和一条水渠" width="1200" height="675" loading="lazy">
+    <figcaption><span class="ai">AI 生成</span>示意图：不同作物的田块</figcaption>
+  </figure>
+  <div class="panel">
+    <h3>为什么盯“重复信号”</h3>
+    <p>名称里带“（二次）”“（三次）”，通常是上一次流标或废标后重新招标；“第二批”是同一主体分批买。这两类说明需求是真的、钱也在，只是上一轮没成。对小供应商来说，比一次性的大项目更值得跟（推断）。</p>
+    <p>样本里 13 条有 3 条带这类信号，都集中在农机和无人机，和对话说“村集体农机、飞防重复性极高”的判断一致，但 13 条太少，不能当统计结论。</p>
+  </div>
+</section>
+
+<section id="repos" class="wrap">
+  <h2 class="sec"><span class="sq" style="background:#eef2ea"></span>{{NREPO}} 个仓库评分卡</h2>
+  <p class="note">分数为推断；最新提交与许可证于 2026-12-17 读取。</p>
+  <div class="figs">{{REPO_FIGS}}</div>
+</section>
+
+<section id="report" class="wrap doc">
+{{DOC}}
+</section>
+</main>
+<footer class="wrap foot"><p>非官方数据，仅供参考。代码 MIT。更新于 {{DATE}} 上海时间。</p></footer>
+<script src="data/records.js"></script>
+<script src="lib/agri.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

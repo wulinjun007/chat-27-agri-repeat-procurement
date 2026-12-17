@@ -1,0 +1,5 @@
+const { CAT, SCENES, RECORDS } = require('./data/records.js'); const A = require('./lib/agri.js');
+const v = x => (x === null || x === undefined || x === '') ? '—' : x;
+const rec = '| 编号 | 类型 | 项目 | 地区 | 采购主体 | 预算（万元） | 成交（万元） | 其它金额 | 重复信号 |\n|---|---|---|---|---|---|---|---|---|\n' + RECORDS.map(r => { const s = A.repeatSignal(r.name); return '| ' + r.id + ' | ' + CAT[r.cat].zh + ' | ' + r.name + ' | ' + r.prov + ' | ' + r.buyer + ' | ' + v(r.budget) + ' | ' + v(r.deal) + ' | ' + (r.amount != null ? r.amount + '（' + r.amt + '）' : '—') + ' | ' + (s ? s.kind + ' · 第 ' + s.n + ' 次' : '—') + ' |'; }).join('\n');
+const sc = '| 场景 | 地区 | 作物 / 农时 | 采购主体 | 金额 | 交付 | 重复性（对话原话） | 本站推的月份 |\n|---|---|---|---|---|---|---|---|\n' + SCENES.map(s => '| ' + CAT[s.cat].zh + ' | ' + s.area + ' | ' + s.crop + '；' + s.season + ' | ' + s.buyer + ' | ' + s.amount + ' | ' + s.delivery + ' | ' + s.repeat + ' | ' + (s.months.length ? s.months.join('、') + ' 月（推断）' : '无固定农时') + ' |').join('\n');
+module.exports = { RECORDS: rec, SCENES: sc };

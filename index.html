@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>农业重复采购筛选台 · 资产 55</title>
+<meta name="description" content="从对话整理的 13 条农业采购样本（未独立核验）：按地区、类型、农时筛选，标出二次/三次招标，测算飞防亩次，复算对话里的数字。">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top"><span class="ramp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>农业重复采购筛选台</a>
+    <nav aria-label="页面导航"><a href="#tool">筛选</a><a href="#cal">农时</a><a href="#spray">飞防测算</a><a href="#check">复算</a><a href="#report">报告</a><a href="#verify">验证</a></nav>
+  </div>
+</header>
+<main id="top">
+<section class="wrap hero">
+  <div class="hero-text">
+    <p class="coord">资产 55 · 13 条样本 · 4 类场景</p>
+    <h1>哪些农业采购，<br>明年还会再来一次？</h1>
+    <p class="lede">把一段 Grok 对话里的农机、植保无人机、信息化采购样本整理成统一字段，标出“二次”“三次”“第二批”这类重复信号，再按农时看什么时候该盯公告。</p>
+    <p class="warn-box"><b>先看这条</b>样本、金额和宏观数字都来自对话，来源：用户 Grok 对话，未独立核验，也没有原文链接。我没有去政府采购网抓取。可以用来找方向，引用前请回原公告核对。</p>
+  </div>
+  <figure class="frame">
+    <img src="media/hero-ai.svg" alt="清晨麦田边停放的三架植保无人机，远处有一台拖拉机" width="1200" height="675">
+    <figcaption><span class="ai">AI 生成</span>示意图，不对应任何真实项目</figcaption>
+  </figure>
+</section>
+
+<section id="tool" class="wrap" aria-label="重复采购筛选台">
+  <h2 class="sec"><span class="sq" style="background:#f08a3c"></span>样本筛选</h2>
+  <div class="tool">
+    <aside class="panel">
+      <label class="lab" for="q">关键词（空格分隔，需同时包含）</label>
+      <input id="q" type="search" placeholder="例如：玉米 飞防">
+      <p class="lab">采购类型</p>
+      <div id="cats" class="chips"></div>
+      <p class="lab">地区</p>
+      <div id="provs" class="chips small"></div>
+      <label class="tick"><input id="repeatOnly" type="checkbox"> 只看名称里有重复信号的</label>
+      <label class="lab" for="minAmt">金额下限 <output id="minOut">不限</output></label>
+      <input id="minAmt" type="range" min="0" max="4" step="1" value="0">
+      <div class="btns"><button id="reset" class="b" type="button">清空</button><button id="csv" class="b b-hi" type="button">导出 CSV</button></div>
+    </aside>
+    <div>
+      <div id="sum" class="sum" aria-live="polite"></div>
+      <ul id="list" class="tiles"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="cal" class="wrap">
+  <h2 class="sec"><span class="sq" style="background:#9fd36a"></span>农时日历 <small>月份是我按对话里的“春耕前 / 秋收后 / 生长期”推的，属推断</small></h2>
+  <div class="panel">
+    <div id="calGrid" class="cal" role="grid" aria-label="农时日历"></div>
+    <p id="calNote" class="note" aria-live="polite"></p>
+  </div>
+</section>
+
+<section id="spray" class="wrap">
+  <h2 class="sec"><span class="sq" style="background:#f2d06b"></span>飞防测算 <small>单价区间每亩 15–25 元来自对话，未核验；结果是建议值</small></h2>
+  <div class="two">
+    <form id="sprayA" class="panel" onsubmit="return false">
+      <p class="lab">按面积算金额</p>
+      <label class="row">作业面积（亩）<input id="mu" type="number" min="0" value="30000" inputmode="numeric"></label>
+      <label class="row">每季喷几次<input id="times" type="number" min="1" max="6" value="2" inputmode="numeric"></label>
+      <label class="row">每亩单价 <output id="priceOut">20</output> 元<input id="price" type="range" min="15" max="25" step="1" value="20"></label>
+      <p class="big" id="amtOut"></p>
+      <p class="note" id="amtNote"></p>
+    </form>
+    <form id="sprayB" class="panel" onsubmit="return false">
+      <p class="lab">按金额反推亩次</p>
+      <label class="row">项目金额（万元）<input id="wan" type="number" min="0" value="75" inputmode="decimal"></label>
+      <p class="big" id="muOut"></p>
+      <p class="note">只在“金额全部是飞防服务费”时成立。对话里陕州区 75 万元、安阳县 68 万元都没说明是预算还是成交，也没说是否含药剂，所以这只是量级（推断）。</p>
+      <div id="peers" class="peers"></div>
+    </form>
+  </div>
+</section>
+
+<section id="rank" class="wrap">
+  <h2 class="sec"><span class="sq" style="background:#2b8a3e"></span>机会排序 <small>权重你来定，打分逻辑全部是推断</small></h2>
+  <div class="two">
+    <form id="wForm" class="panel" onsubmit="return false">
+      <label class="row">重复性 <output id="wRepOut">50</output><input id="wRep" type="range" min="0" max="100" value="50"></label>
+      <label class="row">金额量级 <output id="wSizeOut">30</output><input id="wSize" type="range" min="0" max="100" value="30"></label>
+      <label class="row">进入门槛低 <output id="wEaseOut">20</output><input id="wEase" type="range" min="0" max="100" value="20"></label>
+      <p class="note">重复性取对话原话（极高 / 中高 / 中）；金额量级用本站样本的平均金额；门槛是我的判断：飞防服务轻资产最容易进，农机和平台需要资金或资质。</p>
+    </form>
+    <ol id="rankList" class="rank panel"></ol>
+  </div>
+</section>
+
+<section id="check" class="wrap">
+  <h2 class="sec"><span class="sq" style="background:#a63a1e"></span>复算对话里的数字</h2>
+  <div class="panel"><table class="tbl" id="recheck"></table>
+  <p class="note">原始数字（2025 年机械化率 76.82%、植保无人机 30.59 万架、同比 +52.26%、年作业 4.6 亿亩、农机服务收入 4852.7 亿元、作业 79.76 亿亩次）来源：用户 Grok 对话，未独立核验。复算只检查数字之间是否自洽，不能证明数字本身是真的。</p></div>
+</section>
+
+<section class="wrap pair">
+  <figure class="frame">
+    <img src="media/sketch-ai.svg" alt="俯瞰的田块拼图：麦黄、玉米绿、翻耕的褐色土地和一条水渠" width="1200" height="675" loading="lazy">
+    <figcaption><span class="ai">AI 生成</span>示意图：不同作物的田块</figcaption>
+  </figure>
+  <div class="panel">
+    <h3>为什么盯“重复信号”</h3>
+    <p>名称里带“（二次）”“（三次）”，通常是上一次流标或废标后重新招标；“第二批”是同一主体分批买。这两类说明需求是真的、钱也在，只是上一轮没成。对小供应商来说，比一次性的大项目更值得跟（推断）。</p>
+    <p>样本里 13 条有 3 条带这类信号，都集中在农机和无人机，和对话说“村集体农机、飞防重复性极高”的判断一致，但 13 条太少，不能当统计结论。</p>
+  </div>
+</section>
+
+<section id="repos" class="wrap">
+  <h2 class="sec"><span class="sq" style="background:#eef2ea"></span>15 个仓库评分卡</h2>
+  <p class="note">分数为推断；最新提交与许可证于 2026-12-17 读取。</p>
+  <div class="figs"><figure><img src="media/repos/01.svg" alt="moj-analytical-services/splink 评分卡" loading="lazy" width="600" height="340"><figcaption>#1 moj-analytical-services/splink · 实测通过</figcaption></figure><figure><img src="media/repos/02.svg" alt="rapidfuzz/RapidFuzz 评分卡" loading="lazy" width="600" height="340"><figcaption>#2 rapidfuzz/RapidFuzz · 实测通过</figcaption></figure><figure><img src="media/repos/03.svg" alt="duckdb/duckdb 评分卡" loading="lazy" width="600" height="340"><figcaption>#3 duckdb/duckdb · 实测通过</figcaption></figure><figure><img src="media/repos/04.svg" alt="simonw/datasette 评分卡" loading="lazy" width="600" height="340"><figcaption>#4 simonw/datasette · 源码或文档可见</figcaption></figure><figure><img src="media/repos/05.svg" alt="open-contracting/ocdskit 评分卡" loading="lazy" width="600" height="340"><figcaption>#5 open-contracting/ocdskit · 源码或文档可见</figcaption></figure><figure><img src="media/repos/06.svg" alt="dedupeio/dedupe 评分卡" loading="lazy" width="600" height="340"><figcaption>#6 dedupeio/dedupe · 源码或文档可见</figcaption></figure><figure><img src="media/repos/07.svg" alt="open-contracting/kingfisher-collect 评分卡" loading="lazy" width="600" height="340"><figcaption>#7 open-contracting/kingfisher-collect · 源码或文档可见</figcaption></figure><figure><img src="media/repos/08.svg" alt="J535D165/recordlinkage 评分卡" loading="lazy" width="600" height="340"><figcaption>#8 J535D165/recordlinkage · 源码或文档可见</figcaption></figure><figure><img src="media/repos/09.svg" alt="apache/echarts 评分卡" loading="lazy" width="600" height="340"><figcaption>#9 apache/echarts · 源码或文档可见</figcaption></figure><figure><img src="media/repos/10.svg" alt="frictionlessdata/frictionless-py 评分卡" loading="lazy" width="600" height="340"><figcaption>#10 frictionlessdata/frictionless-py · 源码或文档可见</figcaption></figure><figure><img src="media/repos/11.svg" alt="jsvine/pdfplumber 评分卡" loading="lazy" width="600" height="340"><figcaption>#11 jsvine/pdfplumber · 源码或文档可见</figcaption></figure><figure><img src="media/repos/12.svg" alt="observablehq/plot 评分卡" loading="lazy" width="600" height="340"><figcaption>#12 observablehq/plot · 源码或文档可见</figcaption></figure><figure><img src="media/repos/13.svg" alt="modood/Administrative-divisions-of-China 评分卡" loading="lazy" width="600" height="340"><figcaption>#13 modood/Administrative-divisions-of-China · 源码或文档可见</figcaption></figure><figure><img src="media/repos/14.svg" alt="xiangyuecn/AreaCity-JsSpider-StatsGov 评分卡" loading="lazy" width="600" height="340"><figcaption>#14 xiangyuecn/AreaCity-JsSpider-StatsGov · 源码或文档可见</figcaption></figure><figure><img src="media/repos/15.svg" alt="farzher/fuzzysort 评分卡" loading="lazy" width="600" height="340"><figcaption>#15 farzher/fuzzysort · 源码或文档可见</figcaption></figure></div>
+</section>
+
+<section id="report" class="wrap doc">
+<p>在线页面：<a href="https://wulinjun007.github.io/chat-27-agri-repeat-procurement/">https://wulinjun007.github.io/chat-27-agri-repeat-procurement/</a><br>仓库：<a href="https://github.com/wulinjun007/chat-27-agri-repeat-procurement">https://github.com/wulinjun007/chat-27-agri-repeat-procurement</a><br>来源对话：用户 Grok 对话「全国农业采购需求数据库研究」（导出于 /workspace/grok_chats/27.md）</p>
+<blockquote>
+<p><strong>数据来源说明</strong>：本站 13 条样本、4 类场景、宏观数字全部摘自这段 Grok 对话。来源：用户 Grok 对话，未独立核验。按约定，这次没有访问政府采购网、公共资源交易平台或任何第三方平台，所以每条样本都没有原文链接，金额是“成交”“预算”还是“约”，以对话原话为准。对话里的数字我做了复算（见 05 节和网页“复算”区），复算只能说明数字之间自洽，不能证明数字是真的。价格、阈值标「建议值」，判断标「推断」。时间均为上海时间。</p>
+</blockquote>
+<h2>01 需求重写</h2>
+<h3>专家 4 问</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>回答</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>谁会用这个库？</td>
+<td>想接政府订单的小农机经销商、飞防服务队、做农业平台的小团队。他们缺的不是“全国有多少采购”，而是“哪类采购明年还会再来、什么时候来、多大金额”（推断）。</td>
+</tr>
+<tr>
+<td>“重复采购”怎么判断？</td>
+<td>三种信号：名称里的“（二次）/（三次）”（流标后重新招标）、“第二批”（同一主体分批买）、同一主体每年在同一农时采购同类东西。前两种从名称就能看出，第三种要多年数据。</td>
+</tr>
+<tr>
+<td>和 08 号“采购信号”、12 号“养老采购库”、26 号“农业无人机资料索引”有什么不同？</td>
+<td>08 是通用采购信号，12 是养老，26 是无人机资料。本站只做农业采购，并且以“重复性 + 农时”为主轴。</td>
+</tr>
+<tr>
+<td>交付成什么形态？</td>
+<td>统一字段的样本库 + 筛选台（类型、地区、重复信号、金额）+ 农时日历 + 飞防亩次测算 + 机会排序 + 数字复算。字段按对话建议（地区、作物、季节、采购主体、预算、成交、交付方式、重复标记）。</td>
+</tr>
+</tbody></table>
+<h3>重写后的需求（①–⑤）</h3>
+<p>① 目标：把农机、植保无人机、农业信息化、农产品流通四类农业采购整理成统一字段的样本库，找出重复出现的细分场景，并告诉使用者什么时候该盯公告。<br>② 范围：首批 13 条样本（全部来自对话、未核验）；4 类场景；对话没有给出“农产品流通”的具体样本，本站如实标“无样本”。<br>③ 交付物：网页「农业重复采购筛选台」、本报告、Splink / RapidFuzz / DuckDB 试跑脚本。<br>④ 验收：引擎单测全过；重复信号识别与 DuckDB 正则结果一致；对话数字复算结果写清算法；每条样本带“未独立核验”标记；页面 HTTP 200。<br>⑤ 约束：不抓第三方平台；金额口径（预算 / 成交 / 未说明）不混写；农时月份标推断；机会排序标推断。</p>
+<h3>和 HMI 主线的关系</h3>
+<p>关系弱。可迁移的只有两点：农机与植保无人机的人机界面（遥控器、地面站、驾驶室终端）是“非乘用车 HMI”的一个细分方向；农时日历是一种时间维度的信息设计（推断）。建议作为副业数据资产，不放进 HMI 作品集主线。</p>
+<h2>02 年薪分层 AI 思维（全部为推断）</h2>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>怎么用 AI 做这件事</th>
+<th>评估闭环</th>
+<th>对抗检查</th>
+<th>目标函数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>30–80w</td>
+<td>让 AI 搜一遍公告并列表（就是这段对话）</td>
+<td>抽 3 条回原文核对</td>
+<td>问 AI“哪几个数你最不确定”</td>
+<td>条数</td>
+</tr>
+<tr>
+<td>100–300w</td>
+<td>统一字段 + 重复信号 + 农时日历（本站）</td>
+<td>每条记录核验状态；下一个农时窗口验证“预测会来的采购”是否真的来了</td>
+<td>构造干扰标题测试误判（t1 已发现同乡镇误判）</td>
+<td>重复预测命中率</td>
+</tr>
+<tr>
+<td>500w–千万</td>
+<td>订阅式农业采购情报：按县、品类、农时推送给经销商和飞防队</td>
+<td>订阅用户的中标率</td>
+<td>每个数字必须能定位到原文；防止 AI 摘录幻觉</td>
+<td>付费续订率</td>
+</tr>
+<tr>
+<td>上亿</td>
+<td>农业社会化服务撮合平台：采购、作业、结算数据闭环</td>
+<td>财政资金绩效与作业质量</td>
+<td>合规、数据安全、防围标</td>
+<td>服务亩次 × 质量</td>
+</tr>
+</tbody></table>
+<p>注：层级只是思维方式对照，不代表做这件事能挣到对应收入。</p>
+<h2>03 GitHub 仓库核验</h2>
+<p>核验时间 2026-12-17 16:50 上海时间；通过 GitHub 连接器逐个读取仓库信息与最新提交，串行、间隔 ≥1.1 秒，持 /tmp/sidebiz-github.lock。选的是“去重 / 记录链接 → 汇总 → 发布 → 地区标准化”这条链上的工具。分数是我按本方向需要打的，属于推断。采集类（kingfisher-collect）只评估、不试跑，因为这次约定不抓第三方平台。</p>
+<p>权重：适配 40 / 协同 30 / 追踪恢复 20 / 维护许可 10。</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>仓库</th>
+<th>★</th>
+<th>许可证</th>
+<th>最新提交（上海时间）</th>
+<th>适配/协同/追踪/维护</th>
+<th>总分</th>
+<th>标注</th>
+<th>用途</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><a href="https://github.com/moj-analytical-services/splink">moj-analytical-services/splink</a></td>
+<td>2641</td>
+<td>MIT</td>
+<td>9bda9d5 · 2026-12-10 01:14</td>
+<td>36 / 24 / 16 / 10</td>
+<td><strong>86</strong></td>
+<td>实测通过</td>
+<td>概率记录链接：判断不同公告是否属于同一采购序列</td>
+<td>t1：23 条标题（13 条对话样本 + 10 条构造），召回 1.0、精确 0.818；需先估先验，阈值 0.5（建议值）</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="https://github.com/rapidfuzz/RapidFuzz">rapidfuzz/RapidFuzz</a></td>
+<td>4247</td>
+<td>MIT</td>
+<td>4518f63 · 2026-12-17 11:42</td>
+<td>34 / 22 / 14 / 10</td>
+<td><strong>80</strong></td>
+<td>实测通过</td>
+<td>中文标题模糊匹配，找“二次/三次/续签”</td>
+<td>t2：同省 + 相似度 ≥85，召回 0.889、精确 1.0，漏了“安阳县玉米飞防”一对</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="https://github.com/duckdb/duckdb">duckdb/duckdb</a></td>
+<td>44047</td>
+<td>MIT</td>
+<td>66792ab · 2026-12-17 16:18</td>
+<td>30 / 24 / 14 / 10</td>
+<td><strong>78</strong></td>
+<td>实测通过</td>
+<td>直接用 SQL 查 JSON/CSV，按地区、品类、农时汇总</td>
+<td>t3：按类型汇总与网页引擎完全一致，正则数出 3 条重复信号</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="https://github.com/simonw/datasette">simonw/datasette</a></td>
+<td>11823</td>
+<td>Apache-2.0</td>
+<td>1b5acfa · 2026-12-17 00:07</td>
+<td>28 / 24 / 14 / 10</td>
+<td><strong>76</strong></td>
+<td>源码或文档可见</td>
+<td>把样本库发布成可查询网页 + JSON 接口</td>
+<td>对话 12 已实测过同版本；本站未重复试跑</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="https://github.com/open-contracting/ocdskit">open-contracting/ocdskit</a></td>
+<td>19</td>
+<td>BSD-3-Clause</td>
+<td>00ba687 · 2026-12-07 22:02</td>
+<td>28 / 22 / 16 / 9</td>
+<td><strong>75</strong></td>
+<td>源码或文档可见</td>
+<td>OCDS 采购数据的合并、校验、转换命令行</td>
+<td>可把公告按 ocid 合并成采购序列</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="https://github.com/dedupeio/dedupe">dedupeio/dedupe</a></td>
+<td>4535</td>
+<td>MIT</td>
+<td>3f61e79 · 2025-07-29 08:18</td>
+<td>30 / 22 / 14 / 7</td>
+<td><strong>73</strong></td>
+<td>源码或文档可见</td>
+<td>主动学习去重，需要人工标注训练</td>
+<td>最近提交 2025-07；需要交互标注，样本太少时不划算</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="https://github.com/open-contracting/kingfisher-collect">open-contracting/kingfisher-collect</a></td>
+<td>23</td>
+<td>BSD-3-Clause</td>
+<td>84a11c5 · 2026-12-12 14:28</td>
+<td>26 / 20 / 16 / 9</td>
+<td><strong>71</strong></td>
+<td>源码或文档可见</td>
+<td>OCDS 数据源采集框架</td>
+<td>属于采集工具，本次约定不抓第三方平台，未试跑</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="https://github.com/J535D165/recordlinkage">J535D165/recordlinkage</a></td>
+<td>1066</td>
+<td>BSD-3-Clause</td>
+<td>b93d976 · 2023-07-20 20:59</td>
+<td>30 / 20 / 14 / 5</td>
+<td><strong>69</strong></td>
+<td>源码或文档可见</td>
+<td>Python 记录链接工具包</td>
+<td>最近提交 2023-07，维护放缓</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="https://github.com/apache/echarts">apache/echarts</a></td>
+<td>67970</td>
+<td>Apache-2.0</td>
+<td>51b1f21 · 2026-12-16 03:12</td>
+<td>24 / 22 / 10 / 10</td>
+<td><strong>66</strong></td>
+<td>源码或文档可见</td>
+<td>农时日历热力图、地区分布图</td>
+<td>本站为减少依赖用 CSS 网格画日历</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="https://github.com/frictionlessdata/frictionless-py">frictionlessdata/frictionless-py</a></td>
+<td>864</td>
+<td>MIT</td>
+<td>a89290d · 2026-11-24 19:54</td>
+<td>22 / 20 / 14 / 9</td>
+<td><strong>65</strong></td>
+<td>源码或文档可见</td>
+<td>给样本表写字段说明并校验</td>
+<td>可校验金额、日期等字段类型</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="https://github.com/jsvine/pdfplumber">jsvine/pdfplumber</a></td>
+<td>10982</td>
+<td>MIT</td>
+<td>af4c1b1 · 2026-11-21 10:32</td>
+<td>24 / 18 / 12 / 10</td>
+<td><strong>64</strong></td>
+<td>源码或文档可见</td>
+<td>从成交公告 PDF 里抽表格</td>
+<td>公告附件多为 PDF</td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="https://github.com/observablehq/plot">observablehq/plot</a></td>
+<td>5464</td>
+<td>ISC</td>
+<td>fddb8ce · 2026-12-13 05:06</td>
+<td>22 / 20 / 10 / 10</td>
+<td><strong>62</strong></td>
+<td>源码或文档可见</td>
+<td>探索性图表</td>
+<td>ISC 许可</td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="https://github.com/modood/Administrative-divisions-of-China">modood/Administrative-divisions-of-China</a></td>
+<td>21036</td>
+<td>WTFPL</td>
+<td>c49d495 · 2025-12-27 18:03</td>
+<td>26 / 18 / 10 / 7</td>
+<td><strong>61</strong></td>
+<td>源码或文档可见</td>
+<td>省/市/县行政区划代码，统一地区字段</td>
+<td>WTFPL 许可</td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="https://github.com/xiangyuecn/AreaCity-JsSpider-StatsGov">xiangyuecn/AreaCity-JsSpider-StatsGov</a></td>
+<td>7001</td>
+<td>MIT</td>
+<td>c6c6e35 · 2026-04-03 11:21</td>
+<td>24 / 18 / 10 / 8</td>
+<td><strong>60</strong></td>
+<td>源码或文档可见</td>
+<td>行政区划 + 坐标边界数据</td>
+<td>可用于地区地图</td>
+</tr>
+<tr>
+<td>15</td>
+<td><a href="https://github.com/farzher/fuzzysort">farzher/fuzzysort</a></td>
+<td>4353</td>
+<td>MIT</td>
+<td>ac4d42e · 2026-08-13 15:08</td>
+<td>22 / 16 / 8 / 9</td>
+<td><strong>55</strong></td>
+<td>源码或文档可见</td>
+<td>浏览器端模糊搜索</td>
+<td>中文分词需另做</td>
+</tr>
+</tbody></table>
+<p>每仓一张图：media/repos/01.svg – 15.svg。三分支图：media/branches.svg。</p>
+<p><img src="media/branches.svg" alt="三分支图"></p>
+<h3>Top3 试跑</h3>
+<p>排名前三是 Splink（86）、RapidFuzz（80）、DuckDB（78），三个都在本机跑过。结果文件在 trials/t*_result.json。</p>
+<p>试跑用的标题集是 23 条：13 条对话样本，加 10 条我构造的测试标题（标“构造（测试用，非真实公告）”）。构造标题模拟“首次招标 / 二次招标 / 续签”，另有 2 条同乡镇但无关的干扰项。人工标注了哪些属于同一采购序列，一共 9 对。</p>
+<table>
+<thead>
+<tr>
+<th>试跑</th>
+<th>仓库</th>
+<th>做了什么</th>
+<th>结果</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>t1</td>
+<td>moj-analytical-services/splink 5.0.0 + DuckDB</td>
+<td>去掉括号和批次后，按“同省”分块，名称用 Jaro-Winkler、采购主体精确匹配，EM 训练后预测</td>
+<td>召回 1.0（9/9），精确 0.818：把“明水县通泉乡农村道路维修采购”误判成农机采购的同一序列（2 对）。第一版没估先验、阈值 0.9 时 0 条命中；按“同省同主体”估先验、阈值改成 0.5（建议值）后才有结果</td>
+<td>实测通过</td>
+</tr>
+<tr>
+<td>t2</td>
+<td>rapidfuzz/RapidFuzz 3.14.7</td>
+<td>同省 + 去掉括号、批次、“采购/项目/服务”后 token_set_ratio ≥ 85（建议值）</td>
+<td>召回 0.889（8/9），精确 1.0；漏了“安阳县玉米飞防服务”和“安阳县玉米病虫害飞防服务项目”这一对</td>
+<td>实测通过</td>
+</tr>
+<tr>
+<td>t3</td>
+<td>duckdb/duckdb 2.0.1</td>
+<td>直接 SQL 读样本 JSON，按类型汇总金额并用正则数重复信号</td>
+<td>与网页引擎的汇总完全一致：农机 5 条 2794.73 万、无人机 4 条（3 条有金额）627 万、信息化 4 条 20768 万，重复信号 3 条；73ms</td>
+<td>实测通过</td>
+</tr>
+</tbody></table>
+<p>复制运行（在 trials/ 目录下）：</p>
+<pre><code class="language-bash">python3 -m venv venv &amp;&amp; venv/bin/pip install splink rapidfuzz duckdb pandas
+node make_titles.cjs            # 生成 out/titles.json（23 条，含 10 条构造标题）
+venv/bin/python t1_splink.py
+venv/bin/python t2_rapidfuzz.py
+venv/bin/python t3_duckdb.py
+</code></pre>
+<p>结论：样本只有 23 条时，规则（RapidFuzz）比概率模型（Splink）更稳；Splink 要等公告上千条、能做分块和训练时才划算（推断）。两者都会把“同一乡镇的不同采购”拉到一起，所以最后一步仍要人工看品目。</p>
+<h3>最值得移植的机制</h3>
+<p><strong>Splink 的“分块 + 逐字段比较 + 概率合成”</strong>：先按省份分块，避免全国两两比较；每个字段（名称、采购主体、品目、金额）单独打分，再合成一个“是同一采购序列”的概率。等样本上千条后，它能把“二次招标”“续签”“第二批”自动串成序列，人工只看边界情况。样本少的时候，先用 RapidFuzz 的规则版本。</p>
+<h2>04 第一性原理</h2>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>回答</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 使用者真正要什么？</td>
+<td>提前知道“哪个县、什么时候、买什么、多少钱”，好备货、备机、备人。</td>
+</tr>
+<tr>
+<td>2 为什么“重复”比“金额大”更重要？</td>
+<td>重复说明需求稳定、预算在册；一次性大项目往往门槛高、竞争对手多（推断）。</td>
+</tr>
+<tr>
+<td>3 什么决定采购时间？</td>
+<td>农时（春耕前、生长期、秋收后）和财政资金下达时间；前者可预测，后者要看各地。</td>
+</tr>
+<tr>
+<td>4 最小数据单元是什么？</td>
+<td>一个采购包：主体、品目、金额口径、时间、地区、交付方式、原文链接。</td>
+</tr>
+<tr>
+<td>5 为什么不能直接用对话里的数字？</td>
+<td>没有原文链接；“约”“预算”“成交”混在一起；有的连年份都没写。</td>
+</tr>
+<tr>
+<td>6 最小可验证单元？</td>
+<td>一个省 × 一类（如甘肃植保无人机）× 近 3 年，带原文链接的 20 条记录。</td>
+</tr>
+<tr>
+<td>7 怎么判断这个库有用？</td>
+<td>用它预测下一个农时窗口会出现的采购，事后看命中了几条。</td>
+</tr>
+</tbody></table>
+<p><strong>结论行动</strong>：先只做“植保无人机与飞防”一类：把对话里的 4 条样本逐条找到原公告补链接（人工在官网查看，遵守网站规则），再补同县往年的同类公告。明年 3–5 月（推断的飞防窗口）检验“会再来”的判断。核验满 20 条之前不对外发布数据，也不收费。</p>
+<h2>05 建站说明</h2>
+<ul>
+<li>视觉风格：<strong>卫星遥感·假彩色田块</strong>。夜间地图底，NDVI 色带（褐红、橙、麦黄、嫩绿、深绿）分类，经纬网格细线，等宽数字读数，样本以“田块拼图”平铺。已登记在 STYLES_CLAIMED.md，与 26 号的农资编织袋不同，没有紫蓝渐变。</li>
+<li>交互工具：<strong>农业重复采购筛选台</strong>（index.html#tool），包括：<ul>
+<li>样本筛选：类型、地区、关键词、只看重复信号、金额下限，可导出 CSV</li>
+<li>农时日历：12 个月 × 4 类场景，点月份看窗口</li>
+<li>飞防测算：亩数 × 次数 × 单价 ↔ 金额反推亩次</li>
+<li>机会排序：三个权重可调</li>
+<li>对话数字复算</li>
+</ul>
+</li>
+<li>图片：麦田无人机、田块俯瞰 2 张，均为 AI 生成，已在页面标注。</li>
+<li>部署：main 与 gh-pages 两个分支，Pages 只从 gh-pages 提供，含 .nojekyll。</li>
+</ul>
+<h3>交付物：样本表（来源：用户 Grok 对话，未独立核验）</h3>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>类型</th>
+<th>项目</th>
+<th>地区</th>
+<th>采购主体</th>
+<th>预算（万元）</th>
+<th>成交（万元）</th>
+<th>其它金额</th>
+<th>重复信号</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>M01</td>
+<td>村集体/乡镇农机装备</td>
+<td>兴县现代农业发展服务中心农村集体经济组织农业装备采购</td>
+<td>山西</td>
+<td>农业发展服务中心</td>
+<td>—</td>
+<td>80.84</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>M02</td>
+<td>村集体/乡镇农机装备</td>
+<td>明水县通泉乡第二批农机具采购</td>
+<td>黑龙江</td>
+<td>乡镇政府</td>
+<td>—</td>
+<td>847.59</td>
+<td>—</td>
+<td>分批采购 · 第 2 次</td>
+</tr>
+<tr>
+<td>M03</td>
+<td>村集体/乡镇农机装备</td>
+<td>墨玉县扎瓦镇4个村壮大村集体农机采购（三次）</td>
+<td>新疆</td>
+<td>村集体</td>
+<td>—</td>
+<td>186.3</td>
+<td>—</td>
+<td>重新招标 · 第 3 次</td>
+</tr>
+<tr>
+<td>M04</td>
+<td>村集体/乡镇农机装备</td>
+<td>桦南县社会化服务农机具采购</td>
+<td>黑龙江</td>
+<td>农业农村部门</td>
+<td>—</td>
+<td>1082</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>M05</td>
+<td>村集体/乡镇农机装备</td>
+<td>陇西县农机合作社农业机械采购</td>
+<td>甘肃</td>
+<td>合作社</td>
+<td>598</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>D01</td>
+<td>植保无人机与飞防</td>
+<td>宁县农业技术推广中心村级植保新装备（二次）</td>
+<td>甘肃</td>
+<td>农业技术推广中心</td>
+<td>500</td>
+<td>484</td>
+<td>—</td>
+<td>重新招标 · 第 2 次</td>
+</tr>
+<tr>
+<td>D02</td>
+<td>植保无人机与飞防</td>
+<td>河南陕州区小麦“一喷三防”飞防服务</td>
+<td>河南</td>
+<td>农业农村局</td>
+<td>—</td>
+<td>—</td>
+<td>75（金额（对话未说明是预算还是成交））</td>
+<td>—</td>
+</tr>
+<tr>
+<td>D03</td>
+<td>植保无人机与飞防</td>
+<td>安阳县玉米飞防服务</td>
+<td>河南</td>
+<td>农业农村局</td>
+<td>—</td>
+<td>—</td>
+<td>68（金额（对话未说明是预算还是成交））</td>
+<td>—</td>
+</tr>
+<tr>
+<td>D04</td>
+<td>植保无人机与飞防</td>
+<td>吉林昌邑区玉米大斑病飞防</td>
+<td>吉林</td>
+<td>农业农村局</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>I01</td>
+<td>农业信息化</td>
+<td>张家口市域农业全产业链信息化</td>
+<td>河北</td>
+<td>农业农村局</td>
+<td>15500</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>I02</td>
+<td>农业信息化</td>
+<td>北安市国家现代农业信息化（数字农业指挥 + 低空感知 + 大豆基地平台）</td>
+<td>黑龙江</td>
+<td>农业农村局</td>
+<td>—</td>
+<td>—</td>
+<td>1100（约（对话未说明是预算还是成交））</td>
+<td>—</td>
+</tr>
+<tr>
+<td>I03</td>
+<td>农业信息化</td>
+<td>河南省农业农村厅 2025–2027 年信息化服务</td>
+<td>河南</td>
+<td>农业农村厅</td>
+<td>4101</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>I04</td>
+<td>农业信息化</td>
+<td>西安市农业信息入村运维</td>
+<td>陕西</td>
+<td>农业农村局</td>
+<td>—</td>
+<td>—</td>
+<td>67（金额（对话未说明是预算还是成交））</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3>交付物：场景表（来源：用户 Grok 对话，未独立核验；月份为推断）</h3>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>地区</th>
+<th>作物 / 农时</th>
+<th>采购主体</th>
+<th>金额</th>
+<th>交付</th>
+<th>重复性（对话原话）</th>
+<th>本站推的月份</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>村集体/乡镇农机装备</td>
+<td>东北（黑、吉、辽、蒙）、华北、西北、新疆、山西、甘肃、安徽等</td>
+<td>粮油作物；春耕前 + 秋收后</td>
+<td>乡镇政府、农业发展服务中心、村集体、合作社</td>
+<td>50 万–1000 万+ / 项目</td>
+<td>设备交付 + 调试 + 培训，部分含运营</td>
+<td>极高</td>
+<td>2、3、9、10、11 月（推断）</td>
+</tr>
+<tr>
+<td>植保无人机与飞防</td>
+<td>全国粮食主产区（河南、黑龙江、甘肃、新疆等）</td>
+<td>小麦 / 玉米 / 水稻生长期；作物生长期</td>
+<td>农业技术推广中心、农业农村局</td>
+<td>购置：数十万–数百万；服务：每亩 15–25 元</td>
+<td>设备或“飞防 + 药剂”服务包</td>
+<td>极高</td>
+<td>3、4、5、7、8 月（推断）</td>
+</tr>
+<tr>
+<td>农业信息化</td>
+<td>重点县市（张家口、北安、河南、西安等）</td>
+<td>全产业链 / 农情监测；无明显农时</td>
+<td>农业农村局、信息中心</td>
+<td>数百万–数千万（个别上亿）</td>
+<td>平台建设 + 设备 + 3–5 年运维</td>
+<td>中高</td>
+<td>无固定农时</td>
+</tr>
+<tr>
+<td>农产品流通数字化</td>
+<td>批发市场所在地、产销对接节点</td>
+<td>生鲜 / 粮油流通；无明显农时</td>
+<td>地方国企、农业农村部门</td>
+<td>数百万级运营服务为主</td>
+<td>平台 + 运维 + 数据服务</td>
+<td>中</td>
+<td>无固定农时</td>
+</tr>
+</tbody></table>
+<h3>交付物：对话数字复算</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>对话原数</th>
+<th>复算</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>植保无人机去年保有量</td>
+<td>30.59 万架，同比 +52.26%</td>
+<td>30.59 ÷ 1.5226 ≈ 20.09 万架</td>
+<td>对话没给去年数，复算只是反推</td>
+</tr>
+<tr>
+<td>每架无人机年作业</td>
+<td>年作业 4.6 亿亩</td>
+<td>4.6 亿 ÷ 30.59 万 ≈ 1504 亩/架</td>
+<td>若按一季 2 次喷防，约 750 亩/架·次（推断）</td>
+</tr>
+<tr>
+<td>农机服务每亩次收入</td>
+<td>收入 4852.7 亿元，作业 79.76 亿亩次</td>
+<td>≈ 60.84 元/亩次</td>
+<td>高于飞防的 15–25 元/亩，因为含耕、种、收（推断）</td>
+</tr>
+<tr>
+<td>宁县植保装备（二次）</td>
+<td>预算 500 万，成交约 484 万</td>
+<td>比预算低 3.2%</td>
+<td>对话写“约 484 万”，复算结果也是约数</td>
+</tr>
+<tr>
+<td>4 个农机成交样本</td>
+<td>80.84 / 847.59 / 186.3 / 1082 万</td>
+<td>合计 2196.73 万</td>
+<td>陇西 598 万是预算，未计入</td>
+</tr>
+<tr>
+<td>陕州区飞防 75 万元</td>
+<td>按每亩 15–25 元</td>
+<td>3.0–5.0 万亩次</td>
+<td>假设全部是飞防费、不含药剂（推断）</td>
+</tr>
+<tr>
+<td>无人机补贴</td>
+<td>6000–14400 元/架</td>
+<td>—</td>
+<td>按药箱容量分档，对话没给分档细节</td>
+</tr>
+</tbody></table>
+<h2>06 100× 分析（只分析，不改代码）</h2>
+<table>
+<thead>
+<tr>
+<th>放大 100 倍的是什么</th>
+<th>会先坏掉什么</th>
+<th>应对（分析）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>样本从 13 条到 1300 条</td>
+<td>两两比较标题变慢；规则阈值失灵</td>
+<td>按省分块 + Splink 概率链接</td>
+</tr>
+<tr>
+<td>来源从对话到全国公告</td>
+<td>同一项目多次公告重复入库</td>
+<td>按采购编号去重；没有编号时用“主体 + 品目 + 年度”组合键</td>
+</tr>
+<tr>
+<td>地区写法不统一</td>
+<td>“黑龙江”“黑”“明水县”混用</td>
+<td>接入行政区划代码</td>
+</tr>
+<tr>
+<td>金额口径更混乱</td>
+<td>预算、限价、成交、合同价混用</td>
+<td>字段拆开，不合并显示</td>
+</tr>
+<tr>
+<td>用户从 1 人到 100 家经销商</td>
+<td>被当成中标预测</td>
+<td>显著标“推断”，展示样本量</td>
+</tr>
+<tr>
+<td>每日更新</td>
+<td>采集合规与频率风险</td>
+<td>只用官方开放接口或人工摘录；遵守 robots 与频率限制</td>
+</tr>
+</tbody></table>
+<h2>07 20 个风险（对照 HMI 主线）</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>风险</th>
+<th>对 HMI 主线影响</th>
+<th>处置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>占用转岗准备时间</td>
+<td>高</td>
+<td>每周上限 2 小时（建议值）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>与 HMI 作品集无关</td>
+<td>中</td>
+<td>不放进作品集主线</td>
+</tr>
+<tr>
+<td>3</td>
+<td>数据全部未核验</td>
+<td>高</td>
+<td>页面与 CSV 每行带标记</td>
+</tr>
+<tr>
+<td>4</td>
+<td>对话数字可能有误</td>
+<td>高</td>
+<td>已复算自洽性；核验前不发布</td>
+</tr>
+<tr>
+<td>5</td>
+<td>抓取违反网站规则</td>
+<td>高</td>
+<td>本次不抓取</td>
+</tr>
+<tr>
+<td>6</td>
+<td>金额口径混写</td>
+<td>中</td>
+<td>预算 / 成交 / 未说明分开存</td>
+</tr>
+<tr>
+<td>7</td>
+<td>重复信号误判</td>
+<td>中</td>
+<td>t1 已发现同乡镇误判，保留人工复核</td>
+</tr>
+<tr>
+<td>8</td>
+<td>农时月份推错</td>
+<td>中</td>
+<td>标推断，按真实公告时间修正</td>
+</tr>
+<tr>
+<td>9</td>
+<td>流通类没有样本</td>
+<td>中</td>
+<td>页面标“无样本”，不编造</td>
+</tr>
+<tr>
+<td>10</td>
+<td>与 08、26 号站重复</td>
+<td>低</td>
+<td>已划定本站只做“重复 + 农时”</td>
+</tr>
+<tr>
+<td>11</td>
+<td>政策变化（补贴标准）</td>
+<td>中</td>
+<td>记录年份</td>
+</tr>
+<tr>
+<td>12</td>
+<td>被当成中标预测</td>
+<td>中</td>
+<td>排序全部标推断</td>
+</tr>
+<tr>
+<td>13</td>
+<td>卖数据的合规问题</td>
+<td>中</td>
+<td>只卖整理与工具，不卖原文</td>
+</tr>
+<tr>
+<td>14</td>
+<td>客户付费意愿低</td>
+<td>中</td>
+<td>先免费给 3 个飞防队试用</td>
+</tr>
+<tr>
+<td>15</td>
+<td>竞争对手（招投标信息平台）</td>
+<td>中</td>
+<td>做垂直品类与农时差异</td>
+</tr>
+<tr>
+<td>16</td>
+<td>维护断档</td>
+<td>低</td>
+<td>纯前端 + 一份数据文件</td>
+</tr>
+<tr>
+<td>17</td>
+<td>构造的测试标题被误当真实</td>
+<td>中</td>
+<td>试跑数据每行标“构造（测试用，非真实公告）”</td>
+</tr>
+<tr>
+<td>18</td>
+<td>宏观数字过时</td>
+<td>低</td>
+<td>标年份 2025</td>
+</tr>
+<tr>
+<td>19</td>
+<td>地图配色对色弱不友好</td>
+<td>低</td>
+<td>每个色块都有文字标签</td>
+</tr>
+<tr>
+<td>20</td>
+<td>维护成本被低估</td>
+<td>低</td>
+<td>每季度只更新一次（建议值）</td>
+</tr>
+</tbody></table>
+<h2>08 20 个心智模型 + 额外模型</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>模型</th>
+<th>用法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>第一性原理</td>
+<td>拆到“谁、何时、买什么、多少钱”</td>
+</tr>
+<tr>
+<td>2</td>
+<td>季节性</td>
+<td>农时决定采购窗口</td>
+</tr>
+<tr>
+<td>3</td>
+<td>基础比率</td>
+<td>13 条样本不能当统计</td>
+</tr>
+<tr>
+<td>4</td>
+<td>幸存者偏差</td>
+<td>只看得到公开招标，看不到直接采购</td>
+</tr>
+<tr>
+<td>5</td>
+<td>可追溯性</td>
+<td>每个数字要能找到原文</td>
+</tr>
+<tr>
+<td>6</td>
+<td>自洽检查</td>
+<td>复算数字之间的关系</td>
+</tr>
+<tr>
+<td>7</td>
+<td>帕累托</td>
+<td>农机和飞防占重复采购大头（对话判断）</td>
+</tr>
+<tr>
+<td>8</td>
+<td>二阶效应</td>
+<td>补贴退坡会改变采购节奏</td>
+</tr>
+<tr>
+<td>9</td>
+<td>激励相容</td>
+<td>飞防队愿意分享作业数据换线索</td>
+</tr>
+<tr>
+<td>10</td>
+<td>最小可行产品</td>
+<td>只做飞防一类</td>
+</tr>
+<tr>
+<td>11</td>
+<td>冗余校验</td>
+<td>规则 + 概率模型 + 人工</td>
+</tr>
+<tr>
+<td>12</td>
+<td>版本化</td>
+<td>二次、三次招标串成序列</td>
+</tr>
+<tr>
+<td>13</td>
+<td>锚定效应</td>
+<td>测算同时给区间</td>
+</tr>
+<tr>
+<td>14</td>
+<td>能力圈</td>
+<td>你的优势在工具与界面</td>
+</tr>
+<tr>
+<td>15</td>
+<td>预先验尸</td>
+<td>风险表先列“数据有误”</td>
+</tr>
+<tr>
+<td>16</td>
+<td>林迪效应</td>
+<td>农时年年重复</td>
+</tr>
+<tr>
+<td>17</td>
+<td>奥卡姆剃刀</td>
+<td>名称正则就能抓住大部分重复信号</td>
+</tr>
+<tr>
+<td>18</td>
+<td>信息不对称</td>
+<td>小供应商缺的是“什么时候来”</td>
+</tr>
+<tr>
+<td>19</td>
+<td>反身性</td>
+<td>公开预测可能改变竞争格局</td>
+</tr>
+<tr>
+<td>20</td>
+<td>复利</td>
+<td>每年多一季数据，预测更准</td>
+</tr>
+<tr>
+<td>额外</td>
+<td>信任阶梯</td>
+<td>未核验 → 已核验 → 多源交叉</td>
+</tr>
+<tr>
+<td>额外</td>
+<td>构造数据与真实数据分开</td>
+<td>测试数据永远单独标注</td>
+</tr>
+</tbody></table>
+<h2>09 五轮去 AI 味</h2>
+<p>详见 iterations/ROUND_LOG.md。</p>
+<ul>
+<li><strong>R1 复算区间写反</strong>：复算表“陕州区 75 万元飞防约合”的算法写成“每亩 25–15 元”，区间反了，看起来像程序拼出来、没人读过的句子。</li>
+<li><strong>R2 金额旁边挂一整句口径说明</strong>：D02、D03、I02、I04 四张卡片的金额后面跟着“金额（对话未说明是预算还是成交）”，一句话折成两三行，把数字挤乱了。</li>
+<li><strong>R3 空作物显示成“— ·”</strong>：I04 西安市农业信息入村运维没有作物，卡片第二行显示“— · 运维”，像是数据缺失没处理。</li>
+<li><strong>R4 机会排序里的平均金额没说口径</strong>：排序卡写“样本平均金额 5192 万元”，但这个平均值把预算和成交混在一起算，读的人会当成真实成交均价。</li>
+<li><strong>R5 自己改出来的条数错误</strong>：R4 第一版写成“4 条样本平均 209 万元”，但植保无人机只有 3 条有金额（D04 对话没给金额），627 ÷ 3 = 209，条数和平均值对不上。</li>
+</ul>
+<p><a id="verify"></a></p>
+<h2>10 验证（#verify）</h2>
+<p>更新于 2026-12-17 17:04 上海时间。本节只放验证结果，命令都可复制重跑。</p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>结果</th>
+<th>命令 / 证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>引擎单测</td>
+<td>27 / 27 通过</td>
+<td>node tests/*.test.cjs → tests/unit_result.json</td>
+</tr>
+<tr>
+<td>交互测试（本地）</td>
+<td>21 / 21 通过</td>
+<td>node tests/ui.cjs <a href="http://localhost:PORT/">http://localhost:PORT/</a> → tests/ui_result.json</td>
+</tr>
+<tr>
+<td>交互测试（线上）</td>
+<td>部署后补</td>
+<td>node tests/ui.cjs <a href="https://wulinjun007.github.io/chat-27-agri-repeat-procurement/">https://wulinjun007.github.io/chat-27-agri-repeat-procurement/</a></td>
+</tr>
+<tr>
+<td>试跑 t1（splink 5.0.0 + DuckDB）</td>
+<td>实测通过</td>
+<td>trials/t1_result.json</td>
+</tr>
+<tr>
+<td>试跑 t2（RapidFuzz 3.14.7）</td>
+<td>实测通过</td>
+<td>trials/t2_result.json</td>
+</tr>
+<tr>
+<td>试跑 t3（duckdb 2.0.1）</td>
+<td>实测通过</td>
+<td>trials/t3_result.json</td>
+</tr>
+<tr>
+<td>部署</td>
+<td>部署后补</td>
+<td>GitHub 连接器 pushFiles（整批一次提交，未逐文件上传）</td>
+</tr>
+</tbody></table>
+<h3>curl HEAD</h3>
+<pre><code>（部署后补）
+</code></pre>
+<h3>说明</h3>
+<ul>
+<li>插图为二进制 JPEG，连接器只能推送文本，所以把压缩后的图以 data URI 包进 media/hero-ai.svg、media/sketch-ai.svg（仍是同一张 AI 生成图）；原图与截图保留在本地 /workspace/chat-sites/27-agri-repeat-procurement/，没有上传。</li>
+<li>GitHub 读取（仓库核验）走连接器，无法直接套 shell 的 flock，改为同一单元内串行、每次间隔 ≥1.1 秒；推送期间由后台进程持有 /tmp/sidebiz-github.lock 与 /tmp/sidebiz-push.lock，浏览器测试套 /tmp/sidebiz-browser.lock。</li>
+<li>trials/node_modules 未推送；重跑请先 npm i。</li>
+</ul>
+
+</section>
+</main>
+<footer class="wrap foot"><p>非官方数据，仅供参考。代码 MIT。更新于 2026-12-17 17:04 上海时间。</p></footer>
+<script src="data/records.js"></script>
+<script src="lib/agri.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

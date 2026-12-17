@@ -1,0 +1,22 @@
+{
+ "tool": "RapidFuzz 3.14.7",
+ "rows": 23,
+ "truePairs": 9,
+ "predicted": 8,
+ "tp": 8,
+ "fp": 0,
+ "fn": 1,
+ "precision": 1.0,
+ "recall": 0.889,
+ "ms": 0,
+ "rule": "同省 + 去掉括号/批次/“采购项目服务”后 token_set_ratio ≥ 85（阈值为建议值）",
+ "missed": [
+  [
+   "安阳县玉米飞防服务",
+   "安阳县玉米病虫害飞防服务项目"
+  ]
+ ],
+ "wrong": [],
+ "status": "实测通过",
+ "pass": true
+}
