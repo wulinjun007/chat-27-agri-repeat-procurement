@@ -1,0 +1,17 @@
+# curl -sI，2026-12-17 17:27 上海时间
+200 https://wulinjun007.github.io/chat-27-agri-repeat-procurement/
+200 https://wulinjun007.github.io/chat-27-agri-repeat-procurement/.nojekyll
+200 https://wulinjun007.github.io/chat-27-agri-repeat-procurement/index.html
+200 https://wulinjun007.github.io/chat-27-agri-repeat-procurement/app.js
+200 https://wulinjun007.github.io/chat-27-agri-repeat-procurement/styles.css
+200 https://wulinjun007.github.io/chat-27-agri-repeat-procurement/report.md
+200 https://wulinjun007.github.io/chat-27-agri-repeat-procurement/README.md
+200 https://wulinjun007.github.io/chat-27-agri-repeat-procurement/LICENSE
+200 https://wulinjun007.github.io/chat-27-agri-repeat-procurement/iterations/ROUND_LOG.md
+200 https://wulinjun007.github.io/chat-27-agri-repeat-procurement/media/branches.svg
+200 https://wulinjun007.github.io/chat-27-agri-repeat-procurement/media/hero-ai.svg
+200 https://wulinjun007.github.io/chat-27-agri-repeat-procurement/media/sketch-ai.svg
+200 https://wulinjun007.github.io/chat-27-agri-repeat-procurement/media/repos/01.svg
+200 https://wulinjun007.github.io/chat-27-agri-repeat-procurement/samples/verified-repos.json
+200 https://wulinjun007.github.io/chat-27-agri-repeat-procurement/lib/agri.js
+200 https://wulinjun007.github.io/chat-27-agri-repeat-procurement/data/records.js

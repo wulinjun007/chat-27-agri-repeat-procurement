@@ -10,3 +10,7 @@
 - [x] R1–R5、ui.cjs 21/21、README/LICENSE/.nojekyll（17:04）
 - [x] 建仓 chat-27-agri-repeat-procurement（17:04）
 - [!] 17:04 建仓遇 secondary rate limit（Retry after 20m7s），未建成；约 17:25 后先 curl 确认再重试
+- [x] 建仓 chat-27 成功（17:26）
+- [x] main 首推 0331acf（17:26）
+- [x] gh-pages 分支已建（17:26）
+- [x] Pages 上线，HEAD 16/16 200，线上 UI 测试（17:27）
